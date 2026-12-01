@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بطاقة المصاحبة والدعم النفسي والاجتماعي</title>
+<style>
+:root{--ink:#263746;--accent:#315b58;--line:#b9c4c1;--bg:#f3f6f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#243238}
+header{background:linear-gradient(120deg,#244d4a,#47746d);color:white;padding:22px 18px;text-align:center}
+header h1{margin:0 0 7px;font-size:24px} header p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+.panel{background:white;border:1px solid #dce4e1;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #233a3610}
+h2{font-size:19px;color:var(--accent);margin:0 0 16px;border-bottom:1px solid #e3e9e7;padding-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #cbd5d1;border-radius:8px;padding:10px;font:inherit;background:#fff}
+textarea{min-height:72px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer;background:var(--accent);color:white}
+button.secondary{background:#64777a}button.danger{background:#a84444}button.light{background:#e8efed;color:#244d4a}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid var(--line);padding:9px;text-align:right;vertical-align:top}
+th{background:#edf3f1;color:#294b47}
+td input,td textarea{border:0;padding:5px;min-width:70px;background:transparent}
+.records{overflow-x:auto}
+.small{font-size:12px;color:#63716e}
+#photoPreview{width:105px;height:125px;border:1px dashed #9ba9a4;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#74817d;overflow:hidden;background:#f7f8f7}
+#photoPreview img{width:100%;height:100%;object-fit:cover}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:15px}
+footer{text-align:center;color:#45605b;padding:18px;line-height:1.8}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.toprow{align-items:flex-start;flex-direction:column}}
+@media print{
+ body{background:white}.no-print,header .subtitle{display:none!important}
+ .wrap{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0;padding:5px;margin:0 0 10px}
+ header{background:white;color:#222;border-bottom:1px solid #777;padding:8px}
+ header h1{font-size:20px}.grid{gap:7px}.field label{font-size:12px}
+ input,select,textarea{border:0;border-bottom:1px dotted #777;border-radius:0;padding:4px}
+ table{font-size:11px;break-inside:avoid}th,td{padding:5px}
+ footer{padding:6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>بطاقة المصاحبة والدعم النفسي والاجتماعي</h1>
+ <p>مجموعة مدارس المدى الخصوصية</p>
+ <div class="subtitle">نحن هنا للاستماع والدعم — معاً نحو بيئة آمنة وداعمة</div>
+</header>
+<main class="wrap">
+ <section class="panel">
+  <div class="toprow">
+   <h2>معلومات المستفيد</h2>
+   <div id="photoPreview">صورة المستفيد</div>
+  </div>
+  <div class="grid">
+   <div class="field"><label for="cardNo">بطاقة عدد</label><input id="cardNo" placeholder="مثال: 001"></div>
+   <div class="field"><label for="schoolYear">للموسم الدراسي</label><input id="schoolYear" placeholder="2026/2027"></div>
+   <div class="field full"><label for="fullName">الاسم الكامل</label><input id="fullName"></div>
+   <div class="field"><label for="birthDate">تاريخ الازدياد</label><input id="birthDate" type="date"></div>
+   <div class="field"><label for="level">المستوى الدراسي</label><input id="level"></div>
+   <div class="field"><label for="supervisor">اسم المشرف</label><input id="supervisor"></div>
+   <div class="field"><label for="photo">صورة المستفيد</label><input id="photo" type="file" accept="image/*" class="no-print"></div>
+  </div>
+ </section>
+ <section class="panel">
+  <h2>جدولة برنامج المصاحبة</h2>
+  <div class="records">
+   <table id="schedule">
+    <thead><tr><th style="width:15%">المرحلة</th><th style="width:20%">التاريخ / التوقيت</th><th>وصف النشاط المقدم</th><th style="width:22%">ملاحظات</th><th class="no-print">إجراء</th></tr></thead>
+    <tbody id="scheduleBody"></tbody>
+   </table>
+  </div>
+  <div class="actions no-print"><button type="button" onclick="addRow()">＋ إضافة مرحلة</button></div>
+ </section>
+ <section class="panel">
+  <h2>توصيات</h2>
+  <textarea id="recommendations" rows="3" placeholder="تدوين التوصيات والملاحظات العامة..."></textarea>
+ </section>
+ <section class="panel no-print">
+  <h2>إدارة البطاقات</h2>
+  <div class="actions">
+   <button onclick="saveCard()">حفظ البطاقة</button>
+   <button class="secondary" onclick="newCard()">بطاقة جديدة</button>
+   <button class="light" onclick="window.print()">طباعة البطاقة</button>
+   <button class="light" onclick="exportData()">تصدير نسخة احتياطية JSON</button>
+   <button class="light" onclick="document.getElementById('importFile').click()">استيراد نسخة JSON</button>
+   <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+   <button onclick="exportExcel()">تصدير Excel</button>
+   <button onclick="document.getElementById('excelFile').click()">استيراد Excel</button>
+   <input id="excelFile" type="file" accept=".xls,.xml,application/vnd.ms-excel,application/xml,text/xml" hidden onchange="importExcel(event)">
+  </div>
+  <p class="small">الحفظ التلقائي مفعّل: تُحفظ التعديلات أثناء الكتابة على هذا الجهاز والمتصفح. لن تنتقل بيانات الحاسوب إلى الهاتف بمجرد نسخ التطبيق؛ صدّر نسخة JSON من الحاسوب ثم استوردها على الهاتف. احتفظ دائماً بنسخة احتياطية.</p>
+  <p class="small" id="saveStatus" aria-live="polite">حالة الحفظ: جاهز</p>
+ </section>
+ <section class="panel no-print">
+  <h2>البطاقات المحفوظة</h2>
+  <div class="records"><table><thead><tr><th>رقم البطاقة</th><th>الاسم الكامل</th><th>الموسم الدراسي</th><th>إجراءات</th></tr></thead><tbody id="savedCards"></tbody></table></div>
+ </section>
+</main>
+<footer>نحن هنا للاستماع والدعم<br>معاً نحو بيئة آمنة وداعمة</footer>
+<script>
+const $=id=>document.getElementById(id);
+let currentId=null, photoData="";
+function addRow(data={}) {
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input aria-label="المرحلة" value="${esc(data.stage||'')}"></td>
+ <td><input aria-label="التاريخ والتوقيت" placeholder="التاريخ / التوقيت" value="${esc(data.when||'')}"></td>
+ <td><textarea aria-label="وصف النشاط">${esc(data.activity||'')}</textarea></td>
+ <td><textarea aria-label="ملاحظات">${esc(data.notes||'')}</textarea></td>
+ <td class="no-print"><button class="danger" type="button" onclick="this.closest('tr').remove()">حذف</button></td>`;
+ $('scheduleBody').appendChild(tr);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function getData(){
+ const schedule=[...$('scheduleBody').rows].map(r=>({stage:r.cells[0].querySelector('input').value,when:r.cells[1].querySelector('input').value,activity:r.cells[2].querySelector('textarea').value,notes:r.cells[3].querySelector('textarea').value}));
+ return {id:currentId||String(Date.now()),cardNo:$('cardNo').value,schoolYear:$('schoolYear').value,fullName:$('fullName').value,birthDate:$('birthDate').value,level:$('level').value,supervisor:$('supervisor').value,recommendations:$('recommendations').value,schedule,photo:photoData};
+}
+function fill(d){
+ currentId=d.id;['cardNo','schoolYear','fullName','birthDate','level','supervisor','recommendations'].forEach(k=>$(k).value=d[k]||'');
+ $('scheduleBody').innerHTML='';(d.schedule||[]).forEach(addRow);if(!d.schedule?.length)for(let i=0;i<4;i++)addRow();
+ photoData=d.photo||'';renderPhoto();refresh();
+}
+function renderPhoto(){$('photoPreview').innerHTML=photoData?`<img src="${photoData}" alt="صورة المستفيد">`:'صورة المستفيد';}
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{photoData=r.result;renderPhoto();};r.readAsDataURL(f);});
+function cards(){return JSON.parse(localStorage.getItem('accompanimentCards')||'[]');}
+function setSaveStatus(message){
+ const el=$('saveStatus');
+ if(el)el.textContent='حالة الحفظ: '+message;
+}
+let draftTimer=null;
+function saveDraft(){
+ try{
+  const d=getData();
+  localStorage.setItem('accompanimentDraft',JSON.stringify(d));
+  setSaveStatus('تم الحفظ تلقائياً على هذا الجهاز');
+ }catch(err){setSaveStatus('تعذر الحفظ — صدّر نسخة احتياطية وتحقق من مساحة التخزين');}
+}
+function queueDraftSave(){
+ setSaveStatus('جارٍ حفظ التعديلات...');
+ clearTimeout(draftTimer);
+ draftTimer=setTimeout(saveDraft,350);
+}
+function restoreDraft(){
+ try{
+  const raw=localStorage.getItem('accompanimentDraft');
+  if(raw){
+   const d=JSON.parse(raw);
+   if(d && typeof d==='object')fill(d);
+  }
+ }catch(err){setSaveStatus('تعذر استرجاع المسودة');}
+}
+function saveCard(){const d=getData();if(!d.fullName.trim()){alert('يرجى إدخال الاسم الكامل.');return;}let a=cards();const i=a.findIndex(x=>x.id===d.id);if(i>=0)a[i]=d;else a.push(d);localStorage.setItem('accompanimentCards',JSON.stringify(a));currentId=d.id;localStorage.setItem('accompanimentDraft',JSON.stringify(d));refresh();setSaveStatus('تم حفظ البطاقة');alert('تم حفظ البطاقة على هذا الجهاز.');}
+function refresh(){
+ const body=$('savedCards');
+ body.innerHTML='';
+ cards().forEach(d=>{
+  const tr=document.createElement('tr');
+  const number=document.createElement('td'); number.textContent=d.cardNo||'—';
+  const name=document.createElement('td'); name.textContent=d.fullName||'';
+  const year=document.createElement('td'); year.textContent=d.schoolYear||'';
+  const actions=document.createElement('td');
+  const openBtn=document.createElement('button');
+  openBtn.type='button'; openBtn.className='light'; openBtn.textContent='فتح';
+  openBtn.addEventListener('click',()=>loadCard(d.id));
+  const deleteBtn=document.createElement('button');
+  deleteBtn.type='button'; deleteBtn.className='danger'; deleteBtn.textContent='حذف';
+  deleteBtn.addEventListener('click',()=>deleteCard(d.id));
+  actions.append(openBtn,document.createTextNode(' '),deleteBtn);
+  tr.append(number,name,year,actions);
+  body.appendChild(tr);
+ });
+}
+function loadCard(id){
+ const d=cards().find(x=>String(x.id)===String(id));
+ if(!d){alert('تعذر العثور على البطاقة. حدّث قائمة البطاقات وحاول مرة أخرى.');return;}
+ fill(d);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteCard(id){
+ if(!confirm('هل تريد حذف هذه البطاقة؟'))return;
+ localStorage.setItem('accompanimentCards',JSON.stringify(cards().filter(x=>String(x.id)!==String(id))));
+ if(String(currentId)===String(id))newCard();
+ refresh();
+}
+function newCard(){currentId=null;photoData='';['cardNo','schoolYear','fullName','birthDate','level','supervisor','recommendations'].forEach(k=>$(k).value='');$('photo').value='';$('scheduleBody').innerHTML='';for(let i=0;i<4;i++)addRow();renderPhoto();try{localStorage.removeItem('accompanimentDraft');}catch(e){};setSaveStatus('بطاقة جديدة — سيتم حفظها تلقائياً كمسودة');}
+
+// Excel 2003 XML Spreadsheet: opens in Microsoft Excel and works offline without external libraries.
+function xmlEscape(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function exportExcel(){
+ const headers=['معرف البطاقة','رقم البطاقة','الموسم الدراسي','الاسم الكامل','تاريخ الازدياد','المستوى الدراسي','اسم المشرف','التوصيات','المرحلة','التاريخ / التوقيت','وصف النشاط المقدم','ملاحظات'];
+ const rows=[headers];
+ cards().forEach(d=>{
+  const sessions=(d.schedule&&d.schedule.length)?d.schedule:[{}];
+  sessions.forEach(s=>rows.push([d.id,d.cardNo,d.schoolYear,d.fullName,d.birthDate,d.level,d.supervisor,d.recommendations,s.stage,s.when,s.activity,s.notes]));
+ });
+ const rowXml=rows.map((row,ri)=>'<Row>'+row.map(v=>'<Cell><Data ss:Type="String">'+xmlEscape(v)+'</Data></Cell>').join('')+'</Row>').join('');
+ const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>'+
+ '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
+ '<Worksheet ss:Name="بطاقات المصاحبة"><Table>'+rowXml+'</Table></Worksheet></Workbook>';
+ const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='بطاقات_المصاحبة.xls';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importExcel(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const doc=new DOMParser().parseFromString(reader.result,'application/xml');
+   if(doc.getElementsByTagName('parsererror').length)throw new Error('xml');
+   const ns='urn:schemas-microsoft-com:office:spreadsheet';
+   const rows=[...doc.getElementsByTagNameNS(ns,'Row')];
+   if(!rows.length)throw new Error('empty');
+   const matrix=rows.map(row=>[...row.getElementsByTagNameNS(ns,'Cell')].map(cell=>{
+    const data=cell.getElementsByTagNameNS(ns,'Data')[0];return data?data.textContent:'';
+   }));
+   const header=matrix.shift();
+   const required=['معرف البطاقة','رقم البطاقة','الموسم الدراسي','الاسم الكامل','تاريخ الازدياد','المستوى الدراسي','اسم المشرف','التوصيات','المرحلة','التاريخ / التوقيت','وصف النشاط المقدم','ملاحظات'];
+   if(!required.every((h,i)=>header[i]===h))throw new Error('format');
+   const map=new Map();
+   matrix.forEach(row=>{
+    if(!row.length)return;
+    const id=row[0]||('import-'+Date.now()+'-'+Math.random());
+    if(!map.has(id))map.set(id,{id,cardNo:row[1]||'',schoolYear:row[2]||'',fullName:row[3]||'',birthDate:row[4]||'',level:row[5]||'',supervisor:row[6]||'',recommendations:row[7]||'',schedule:[],photo:''});
+    const d=map.get(id);
+    if(row.slice(8,12).some(v=>v!==''))d.schedule.push({stage:row[8]||'',when:row[9]||'',activity:row[10]||'',notes:row[11]||''});
+   });
+   const imported=[...map.values()];
+   if(!imported.length)throw new Error('empty');
+   const existing=cards();
+   const replace=confirm('هل تريد استبدال البطاقات الحالية بالبيانات المستوردة؟\\nاختيار «إلغاء» يضيف البيانات المستوردة إلى البطاقات الحالية.');
+   const merged=replace?imported:[...existing,...imported.filter(x=>!existing.some(y=>String(y.id)===String(x.id)))];
+   localStorage.setItem('accompanimentCards',JSON.stringify(merged));
+   refresh();setSaveStatus('تم استيراد ملف Excel');
+   alert('تم استيراد '+imported.length+' بطاقة بنجاح.\\nملاحظة: صور المستفيدين لا يتضمنها ملف Excel؛ استخدم نسخة JSON لنقل الصور أيضاً.');
+  }catch(err){alert('تعذر قراءة الملف. استعمل ملف Excel الذي تم تصديره من هذا التطبيق بصيغة .xls.');}
+  e.target.value='';
+ };
+ reader.readAsText(file,'UTF-8');
+}
+
+function exportData(){const blob=new Blob([JSON.stringify(cards(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-bitaqat-almosa7aba.json';a.click();URL.revokeObjectURL(a.href);}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const incoming=JSON.parse(r.result);if(!Array.isArray(incoming))throw 0;localStorage.setItem('accompanimentCards',JSON.stringify(incoming));refresh();alert('تم استيراد النسخة الاحتياطية.');}catch{alert('ملف النسخة الاحتياطية غير صالح.');}};r.readAsText(f);e.target.value='';}
+for(let i=0;i<4;i++)addRow();refresh();
+document.addEventListener('input',e=>{
+ if(e.target.closest('.panel') && !e.target.closest('.no-print'))queueDraftSave();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='photo')return;
+ if(e.target.closest('.panel') && !e.target.closest('.no-print'))queueDraftSave();
+});
+restoreDraft();
+</script>
+</body>
+</html>

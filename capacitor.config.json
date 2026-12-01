@@ -1,0 +1,6 @@
+{
+  "appId": "ma.almada.accompaniment",
+  "appName": "بطاقة المصاحبة",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
