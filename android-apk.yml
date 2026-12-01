@@ -1,50 +1,27 @@
-name: Build Android APK
+from pathlib import Path
+import zipfile, tempfile, shutil
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main", "master" ]
+src_zip = Path("/mnt/data/مشروع_بطاقة_المصاحبة_APK_مع_الأيقونة.zip")
+work = Path("/mnt/data/fix_workflow_project")
+if work.exists():
+    shutil.rmtree(work)
+work.mkdir()
+with zipfile.ZipFile(src_zip) as z:
+    z.extractall(work)
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+wf = work / ".github" / "workflows" / "android-apk.yml"
+s = wf.read_text(encoding="utf-8")
+s = s.replace("\non:\n", '\n"on":\n')
+s = s.replace("  workflow_dispatch:\n", "  workflow_dispatch: {}\n")
+wf.write_text(s, encoding="utf-8")
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+fixed_zip = Path("/mnt/data/مشروع_بطاقة_المصاحبة_APK_اصلاح_خطأ_GitHub.zip")
+with zipfile.ZipFile(fixed_zip, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in work.rglob("*"):
+        if f.is_file():
+            z.write(f, arcname=str(f.relative_to(work)))
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Generate Android project
-        run: npx cap add android
-
-      - name: Sync web application
-        run: npx cap sync android
-
-      - name: Apply custom launcher icons
-        run: |
-          cp -R android-res/mipmap-* android/app/src/main/res/
-
-      - name: Build debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: accompaniment-support-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+# Also provide the corrected workflow alone for direct replacement in GitHub UI.
+workflow_copy = Path("/mnt/data/android-apk.yml")
+workflow_copy.write_text(s, encoding="utf-8")
+print("تم إصلاح تعريف أحداث GitHub Actions وإعداد ملف مشروع محدث.")
